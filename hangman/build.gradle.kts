@@ -1,6 +1,7 @@
 plugins {
     kotlin("jvm") version "2.2.0"
     id("application")
+    kotlin("plugin.serialization") version "2.2.0"
 }
 
 repositories {
@@ -39,15 +40,12 @@ tasks.processResources {
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
 }
 
-sourceSets {
-    main {
-        resources {
-            srcDirs("src/main/resources")
-        }
-    }
-}
-
 dependencies {
+    implementation(project(":common"))
+    implementation(project(":feature-interactive"))
+    implementation(project(":feature-noninteractive"))
+
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
     implementation("com.google.code.gson:gson:2.13.1")
 
     implementation(kotlin("stdlib"))

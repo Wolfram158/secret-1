@@ -1,23 +1,21 @@
 package presentation
 
 import di.AppComponent
-import kotlinx.coroutines.runBlocking
-import presentation.common.InteractiveAction
-import presentation.common.NonInteractiveAction
-import presentation.common.observe
+import ru.academy.common.presentation.InteractiveAction
+import ru.academy.common.presentation.NonInteractiveAction
+import ru.academy.common.presentation.observe
 
 object App {
-    private suspend fun doMain(args: Array<String>) {
+    private fun doMain(args: Array<String>) {
         if (args.size == 2) {
-            val model = AppComponent.provideNonInteractiveAppModel()
-            val job = model.observe { gameState ->
+            val model = AppComponent.noninteractiveModule.provideNonInteractiveAppModel()
+            model.observe { gameState ->
                 model.handleAction(NonInteractiveAction.MakeOutput(gameState))
             }
             model.handleAction(NonInteractiveAction.MakeMove(expected = args[0], actual = args[1]))
-            job.join()
         } else {
-            val model = AppComponent.provideInteractiveAppModel(
-                AppComponent.provideConfigurationReader().readConfiguration()
+            val model = AppComponent.interactiveModule.provideInteractiveAppModel(
+                AppComponent.commonModule.provideConfigurationReader().readConfiguration()
             )
             model.observe { gameState ->
                 model.handleAction(InteractiveAction.MakeOutput(gameState))
@@ -31,7 +29,7 @@ object App {
     }
 
     @JvmStatic
-    fun main(args: Array<String>) = runBlocking {
+    fun main(args: Array<String>) {
         try {
             doMain(args)
         } catch (e: Exception) {
